@@ -1,13 +1,10 @@
-# 核心Web框架（适配Python 3.14，Streamlit Cloud原生支持）
-streamlit==1.40.0
-# 数据处理核心库（适配Python 3.14，无版本冲突）
-pandas==2.2.3
-numpy==2.1.3
-# Excel文件读写（仅保留openpyxl，xlrd已停止维护）
-openpyxl==3.1.5
-# 可视化相关库（适配新版Streamlit）
-plotly==5.24.1
-streamlit-echarts==0.4.0
-# 辅助功能库
-streamlit-autorefresh==1.0.1
-psutil==6.1.0
+streamlit==1.33.0
+numpy>=1.26.0,<2.4
+setuptools
+pillow==9.5.0
+streamlit-autorefresh
+fonttools
+streamlit-echarts==0.3.0
+plotly==5.18.0
+pandas==2.0.2
+openpyxl==3.1.1
