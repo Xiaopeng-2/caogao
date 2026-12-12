@@ -669,7 +669,7 @@ def chart_bullet_advanced(df0: pd.DataFrame, dim: str = "员工"):
     return fig
 
 # ===================== 能力分析 =====================
-def chart_ability(df0: pd.DataFrame, selected_emps: List[str]):
+def chart_ability(df0: pd.DataFrame, selected_emps: List[str], selected_emps_total: List[str] = None):
     if df0.empty:
         return go.Figure(), go.Figure(), go.Figure()
     tasks = df0["明细"].unique().tolist()
@@ -741,22 +741,29 @@ def chart_ability(df0: pd.DataFrame, selected_emps: List[str]):
                 name=f"{sheet}(互评)", line=dict(color=color, width=3, dash="dash")
             ))
 
-        # 员工总分曲线
+        # ===== 员工总分曲线：仅显示“员工总分对比”里单独勾选的人 =====
+        if not selected_emps_total:
+            pivot_self_total, pivot_peer_total = pivot_self, pivot_peer
+        else:
+            keep = [e for e in selected_emps_total if e in pivot_self.columns]
+            pivot_self_total = pivot_self.reindex(columns=keep, fill_value=0)
+            pivot_peer_total = pivot_peer.reindex(columns=keep, fill_value=0)
+
         if score_dimension == "自评分数":
-            emp_sum = pivot_self.sum(axis=0)
+            emp_sum = pivot_self_total.sum(axis=0)
             fig3.add_trace(go.Scatter(
                 x=emp_sum.index, y=emp_sum.values, mode="lines+markers",
                 name=f"{sheet}", line=dict(color=color, width=3)
             ))
         elif score_dimension == "互评分数":
-            emp_sum = pivot_peer.sum(axis=0)
+            emp_sum = pivot_peer_total.sum(axis=0)
             fig3.add_trace(go.Scatter(
                 x=emp_sum.index, y=emp_sum.values, mode="lines+markers",
                 name=f"{sheet}", line=dict(color=color, width=3)
             ))
         else:
-            emp_sum_self = pivot_self.sum(axis=0)
-            emp_sum_peer = pivot_peer.sum(axis=0)
+            emp_sum_self = pivot_self_total.sum(axis=0)
+            emp_sum_peer = pivot_peer_total.sum(axis=0)
             fig3.add_trace(go.Scatter(
                 x=emp_sum_self.index, y=emp_sum_self.values, mode="lines+markers",
                 name=f"{sheet}(自评)", line=dict(color=color, width=3)
@@ -774,7 +781,12 @@ def chart_ability(df0: pd.DataFrame, selected_emps: List[str]):
     }
     fig1.update_layout(title=title_map[score_dimension], template="plotly_dark", legend=dict(orientation="h", y=-0.55))
     fig2.update_layout(title="任务整体趋势", template="plotly_dark", legend=dict(orientation="h", y=-0.45))
-    fig3.update_layout(title="员工总分对比", template="plotly_dark", legend=dict(orientation="h", y=-0.25))
+    fig3.update_layout(
+        title="员工总分对比",
+        template="plotly_dark",
+        legend=dict(orientation="h", y=-0.25),
+        xaxis=dict(tickangle=-45)
+    )
     return fig1, fig2, fig3
 
 # 指标卡片
@@ -898,7 +910,8 @@ elif view == "能力分析":
         st.subheader("能力分析图表")
         emp_list = df["员工"].unique().tolist()
         sel_emp = st.sidebar.multiselect("选择展示员工", emp_list, default=emp_list)
-        f1,f2,f3 = chart_ability(df, sel_emp)
+        sel_emp_total = st.sidebar.multiselect("选择员工（仅员工总分对比）", emp_list, default=emp_list)
+        f1,f2,f3 = chart_ability(df, sel_emp, sel_emp_total)
         st.plotly_chart(f1, use_container_width=True)
         st.plotly_chart(f2, use_container_width=True)
         st.plotly_chart(f3, use_container_width=True)
