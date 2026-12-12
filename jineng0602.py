@@ -741,38 +741,29 @@ def chart_ability(df0: pd.DataFrame, selected_emps: List[str]):
                 name=f"{sheet}(互评)", line=dict(color=color, width=3, dash="dash")
             ))
 
-        # 员工总分曲线（统一员工X轴：某时间点无该员工时自动断开，且跟随侧边栏勾选人员）
-        emp_axis = selected_emps if selected_emps else sorted(set(pivot_self.columns) | set(pivot_peer.columns))
+        # 员工总分曲线
         if score_dimension == "自评分数":
-            emp_sum = pivot_self.sum(axis=0).reindex(emp_axis)
-            y_vals = [None if pd.isna(v) else v for v in emp_sum.values]
+            emp_sum = pivot_self.sum(axis=0)
             fig3.add_trace(go.Scatter(
-                x=emp_axis, y=y_vals, mode="lines+markers",
-                name=f"{sheet}", line=dict(color=color, width=3),
-                connectgaps=False
+                x=emp_sum.index, y=emp_sum.values, mode="lines+markers",
+                name=f"{sheet}", line=dict(color=color, width=3)
             ))
         elif score_dimension == "互评分数":
-            emp_sum = pivot_peer.sum(axis=0).reindex(emp_axis)
-            y_vals = [None if pd.isna(v) else v for v in emp_sum.values]
+            emp_sum = pivot_peer.sum(axis=0)
             fig3.add_trace(go.Scatter(
-                x=emp_axis, y=y_vals, mode="lines+markers",
-                name=f"{sheet}", line=dict(color=color, width=3),
-                connectgaps=False
+                x=emp_sum.index, y=emp_sum.values, mode="lines+markers",
+                name=f"{sheet}", line=dict(color=color, width=3)
             ))
         else:
-            emp_sum_self = pivot_self.sum(axis=0).reindex(emp_axis)
-            emp_sum_peer = pivot_peer.sum(axis=0).reindex(emp_axis)
-            y_self = [None if pd.isna(v) else v for v in emp_sum_self.values]
-            y_peer = [None if pd.isna(v) else v for v in emp_sum_peer.values]
+            emp_sum_self = pivot_self.sum(axis=0)
+            emp_sum_peer = pivot_peer.sum(axis=0)
             fig3.add_trace(go.Scatter(
-                x=emp_axis, y=y_self, mode="lines+markers",
-                name=f"{sheet}(自评)", line=dict(color=color, width=3),
-                connectgaps=False
+                x=emp_sum_self.index, y=emp_sum_self.values, mode="lines+markers",
+                name=f"{sheet}(自评)", line=dict(color=color, width=3)
             ))
             fig3.add_trace(go.Scatter(
-                x=emp_axis, y=y_peer, mode="lines+markers",
-                name=f"{sheet}(互评)", line=dict(color=color, width=3, dash="dash"),
-                connectgaps=False
+                x=emp_sum_peer.index, y=emp_sum_peer.values, mode="lines+markers",
+                name=f"{sheet}(互评)", line=dict(color=color, width=3, dash="dash")
             ))
 
     # 统一布局
